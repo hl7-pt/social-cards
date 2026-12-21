@@ -1,0 +1,27 @@
+{
+ "slug": "exemplo-tres",
+ "template": "serie",
+ "serie": "Interoperabilidade em 1 minuto",
+ "numero": 10,
+ "titulo": "Três pilares da interoperabilidade",
+ "subtitulo": "Normas, terminologias e regras comuns.",
+ "ilustracao": {
+  "tipo": "mosaicos",
+  "itens": [
+   {
+    "icone": "book-open",
+    "rotulo": "Normas"
+   },
+   {
+    "icone": "tags",
+    "rotulo": "Terminologias"
+   },
+   {
+    "icone": "scale",
+    "rotulo": "Regras"
+   }
+  ],
+  "centro": "Confiança"
+ },
+ "alt": "Exemplo: três mosaicos (normas, terminologias, regras) ligados a uma pílula central."
+}

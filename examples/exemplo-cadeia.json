@@ -1,0 +1,4 @@
+{"slug":"exemplo-cadeia","template":"serie","serie":"Interoperabilidade em 1 minuto","numero":3,
+ "titulo":"Como se relacionam os recursos FHIR?","subtitulo":"Através de referências, como hiperligações entre peças de informação.",
+ "ilustracao":{"tipo":"cadeia","blocos":["DiagnosticReport","Observation","Patient"],"ligacoes":["result","subject"]},
+ "alt":"Exemplo: três blocos ligados por setas."}

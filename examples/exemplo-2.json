@@ -1,0 +1,4 @@
+{"slug":"exemplo-2","template":"serie","serie":"Interoperabilidade em 1 minuto","numero":12,
+ "titulo":"Do HL7 v2 ao FHIR","subtitulo":"Mensagens por eventos e recursos por API.",
+ "ilustracao":{"tipo":"mosaicos","itens":[{"icone":"mail","rotulo":"HL7 v2"},{"icone":"database","rotulo":"FHIR"}],"centro":"Evolução"},
+ "alt":"Exemplo."}

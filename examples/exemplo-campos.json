@@ -1,0 +1,4 @@
+{"slug":"exemplo-campos","template":"serie","serie":"Interoperabilidade em 1 minuto","numero":5,
+ "titulo":"O que é um perfil FHIR?","subtitulo":"Regras adicionais que adaptam um recurso a um contexto concreto.",
+ "ilustracao":{"tipo":"campos","cabecalho":"Patient","campos":[{"nome":"name","valor":"0..*"},{"nome":"birthDate","valor":"0..1"},{"nome":"identifier","valor":"1..*","destaque":true}],"nota":"obrigatório no perfil"},
+ "alt":"Exemplo: campos de um perfil."}
