@@ -1,0 +1,19 @@
+{
+  "slug": "interop-1min-01-20261221112452",
+  "template": "serie",
+  "serie": "Interoperabilidade em 1 minuto",
+  "numero": 1,
+  "titulo": "Como se identifica um doente em FHIR?",
+  "subtitulo": "Com o recurso Patient, identifier e link entre registos da mesma pessoa.",
+  "ilustracao": {
+    "tipo": "cadeia",
+    "blocos": [
+      "Patient A",
+      "Patient B"
+    ],
+    "ligacoes": [
+      "replaced-by"
+    ]
+  },
+  "alt": "Interoperabilidade em 1 minuto, episódio 1: Como se identifica um doente em FHIR? Dois registos Patient ligados pelo elemento link, do tipo replaced-by."
+}
