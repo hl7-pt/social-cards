@@ -1,0 +1,38 @@
+name: Renderizar cartões
+
+on:
+  push:
+    branches: [main]
+    paths: ["jobs/**.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright e Chromium
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Renderizar pedidos novos
+        run: python scripts/render.py || echo "Alguns pedidos falharam; ver out/*.json"
+      - name: Guardar imagens
+        run: |
+          git config user.name "hl7pt-render[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add out/
+          if git diff --cached --quiet; then echo "Sem alterações."; exit 0; fi
+          git commit -m "Renderizar cartões [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

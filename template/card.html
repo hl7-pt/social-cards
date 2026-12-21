@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>HL7 Portugal — cartão</title>
+<style>
+@font-face{font-family:"Source Sans 3";src:url("../fonts/SourceSans3-wght.ttf") format("truetype");font-weight:200 900}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+#card{position:relative;width:1080px;height:1350px;background:#fff;overflow:hidden;font-family:"Source Sans 3",sans-serif;color:#1d2430}
+#serie{position:absolute;left:88px;right:88px;top:84px;height:52px;display:flex;justify-content:space-between;align-items:center;font-size:42px;font-weight:600;line-height:52px;white-space:nowrap}
+#numero{color:#c8102e;font-weight:800}
+#titulo{position:absolute;left:88px;width:904px;top:152px;margin:0;font-weight:800;letter-spacing:-2px;line-height:1.0}
+#subtitulo{position:absolute;left:88px;width:904px;top:362px;margin:0;font-size:42px;line-height:52px;font-weight:400;color:#4a5362}
+#ilustracao{position:absolute;left:240px;top:510px;width:600px;height:600px}
+#logo{position:absolute;left:88px;top:1168px;width:148px;height:auto}
+</style>
+</head>
+<body>
+<div id="card">
+  <div id="serie"><span id="serieNome"></span><span id="numero"></span></div>
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+  <svg id="ilustracao" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+  <img id="logo" src="../assets/hl7-portugal-logo.png" alt="HL7 Portugal">
+</div>
+<script>
+(async function(){
+const J = window.JOB, ICONS = window.ICONS || {};
+const NS = 'http://www.w3.org/2000/svg';
+const C = {dark:'#1d2430', red:'#c8102e', light:'#eef0f3', grey:'#c9ced6', sub:'#4a5362', news:'#f5f6f8'};
+const errors = [];
+const svg = document.getElementById('ilustracao');
+
+function el(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  for (const [k,v] of Object.entries(attrs||{})) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  (parent||svg).appendChild(e); return e;
+}
+function txt(x, y, s, size, weight, fill, anchor, parent){
+  return el('text', {x, y, 'font-size':size, 'font-weight':weight, fill, 'text-anchor':anchor||'middle',
+    'dominant-baseline':'central', 'font-family':'Source Sans 3'}, parent, s);
+}
+function fitText(t, maxW, minSize){
+  // reduz o tamanho até caber na largura; regista erro se não couber no mínimo
+  let size = +t.getAttribute('font-size');
+  while (t.getComputedTextLength() > maxW && size > minSize){ size -= 1; t.setAttribute('font-size', size); }
+  if (t.getComputedTextLength() > maxW) errors.push('Texto não cabe: "' + t.textContent + '"');
+}
+function icon(name, cx, cy, size, color, parent){
+  const inner = ICONS[name];
+  if (!inner){ errors.push('Ícone desconhecido: ' + name); return; }
+  // design.md: ícones estilo Lucide com traço 1,6 (na grelha de 24 do ícone)
+  const g = el('g', {transform:`translate(${cx-size/2},${cy-size/2}) scale(${size/24})`, fill:'none', stroke:color,
+    'stroke-width':1.6, 'stroke-linecap':'round','stroke-linejoin':'round'}, parent);
+  g.innerHTML = inner;
+}
+function arrowDown(x, y1, y2, color){
+  el('line', {x1:x, y1:y1, x2:x, y2:y2-2, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
+  el('polyline', {points:`${x-12},${y2-14} ${x},${y2} ${x+12},${y2-14}`, fill:'none', stroke:color, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+}
+function arrowRight(x1, x2, y, color){
+  el('line', {x1:x1, y1:y, x2:x2-2, y2:y, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
+  el('polyline', {points:`${x2-14},${y-12} ${x2},${y} ${x2-14},${y+12}`, fill:'none', stroke:color, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+}
+function pill(cx, cy, w, h, label, variant, size){
+  const fill = variant==='red'?C.red:variant==='light'?C.light:C.dark;
+  const color = variant==='light'?C.dark:'#fff';
+  el('rect', {x:cx-w/2, y:cy-h/2, width:w, height:h, rx:h/2, fill});
+  fitText(txt(cx, cy+1, label, size||32, 700, color), w-48, 22);
+}
+function block(cx, cy, w, h, label, highlight){
+  el('rect', {x:cx-w/2, y:cy-h/2, width:w, height:h, rx:22, fill: highlight?C.red:C.dark});
+  fitText(txt(cx, cy+1, label, 34, 700, '#fff'), w-40, 24);
+}
+
+/* ---------- moldura: anel (série) ou círculo (notícia) ---------- */
+function ring(numero){
+  const red = ((numero-1) % 10 + 1) * 6; // 6 traços por episódio; cada 10 episódios fecham o minuto
+  for (let i=0;i<60;i++){
+    const a = (i/60)*2*Math.PI - Math.PI/2 + Math.PI/60;
+    const r1 = 266, r2 = i < red ? 296 : 290, r0 = i < red ? 262 : 270;
+    el('line', {x1:300+r0*Math.cos(a), y1:300+r0*Math.sin(a), x2:300+r2*Math.cos(a), y2:300+r2*Math.sin(a),
+      stroke: i < red ? C.red : C.grey, 'stroke-width': i < red ? 7 : 5, 'stroke-linecap':'round'});
+  }
+}
+
+/* ---------- ilustrações ---------- */
+const L = {
+  cadeia(d){ // blocos ligados por setas verticais com rótulo (até 3 blocos)
+    const n = d.blocos.length; if (n<2||n>3) errors.push('cadeia: 2 a 3 blocos');
+    const h=76, gap = n===3?64:110, total = n*h+(n-1)*gap, top = 300-total/2;
+    d.blocos.forEach((b,i)=>{
+      const cy = top + h/2 + i*(h+gap);
+      block(300, cy, 310, h, b, d.destaque===i);
+      if (i<n-1){
+        const y1 = cy+h/2+8, y2 = cy+h/2+gap-8;
+        arrowDown(300, y1, y2, C.red);
+        if (d.ligacoes && d.ligacoes[i]) { const t = txt(322, (y1+y2)/2, d.ligacoes[i], 28, 600, C.red, 'start'); fitText(t, 160, 20); }
+      }
+    });
+  },
+  campos(d){ // cabeçalho + 2 a 4 campos nome/valor, um pode estar em destaque, nota opcional
+    const n = d.campos.length; if (n<2||n>4) errors.push('campos: 2 a 4 campos');
+    const h=76, gap=12, head = d.cabecalho?70:0, note = d.nota?54:0;
+    const total = head + n*h + (n-1)*gap + note; let y = 300-total/2;
+    if (d.cabecalho){ fitText(txt(300, y+26, d.cabecalho, 40, 700, C.dark), 380, 26); y += head; }
+    d.campos.forEach((f,i)=>{
+      const hi = !!f.destaque;
+      el('rect', {x:110, y, width:380, height:h, rx:22, fill: hi?C.red:C.light});
+      fitText(txt(138, y+h/2+1, f.nome, 32, 600, hi?'#fff':C.dark, 'start'), 240, 22);
+      if (f.valor) fitText(txt(462, y+h/2+1, f.valor, 32, 700, hi?'#fff':C.dark, 'end'), 110, 22);
+      y += h + (i<n-1?gap:0);
+    });
+    if (d.nota) fitText(txt(300, y+34, d.nota, 28, 600, C.red), 380, 20);
+  },
+  mosaicos(d){ // 2 a 4 mosaicos com ícone; com 2: seta entre eles; com 3 ou 4: pílula central opcional
+    const it = d.itens, n = it.length; if (n<2||n>4) errors.push('mosaicos: 2 a 4 itens');
+    const S=120;
+    const tile=(cx,cy,o)=>{
+      el('rect', {x:cx-S/2, y:cy-S/2, width:S, height:S, rx:28, fill: o.destaque?C.red:C.dark});
+      icon(o.icone, cx, cy, 56, '#fff');
+      fitText(txt(cx, cy+S/2+30, o.rotulo, 30, 600, C.dark), 190, 20);
+    };
+    if (n===2){
+      tile(170, 270, it[0]); tile(430, 270, it[1]);
+      arrowRight(246, 354, 270, C.red);
+      if (d.centro) pill(300, 440, 330, 72, d.centro, 'red', 30);
+    } else {
+      const pos = n===3 ? [[300,130],[185,380],[415,380]] : [[185,170],[415,170],[185,380],[415,380]];
+      if (d.centro && n===4) errors.push('mosaicos: com 4 itens não há pílula central');
+      if (d.centro && n===3){
+        const cy = 285;
+        pos.forEach(([x,y])=>el('line',{x1:300,y1:cy,x2:x,y2:y,stroke:C.grey,'stroke-width':5,'stroke-linecap':'round'}));
+        pos.forEach((p,i)=>tile(p[0],p[1]-(n===3&&i===0?0:0),it[i]));
+        const probe = txt(0, -100, d.centro, 30, 700, 'none'); const pw = Math.min(260, probe.getComputedTextLength() + 56); probe.remove();
+        pill(300, cy, pw, 64, d.centro, 'red', 30);
+      } else pos.forEach((p,i)=>tile(p[0],p[1],it[i]));
+    }
+  },
+  lista(d){ // 2 a 4 linhas escuras com ícone e texto
+    const ln = d.linhas, n = ln.length; if (n<2||n>4) errors.push('lista: 2 a 4 linhas');
+    const h=84, gap=18, w=400, total=n*h+(n-1)*gap; let y=300-total/2;
+    ln.forEach((r,i)=>{
+      const hi = d.destaque===i;
+      el('rect', {x:300-w/2, y, width:w, height:h, rx:24, fill: hi?C.red:C.dark});
+      icon(r.icone, 300-w/2+48, y+h/2, 40, '#fff');
+      fitText(txt(300-w/2+88, y+h/2+1, r.texto, 32, 600, '#fff', 'start'), w-112, 22);
+      y += h+gap;
+    });
+  },
+};
+
+/* ---------- montagem ---------- */
+try {
+  if (!J) throw new Error('Sem JOB');
+  const isSerie = (J.template||'serie') === 'serie';
+  document.getElementById('serieNome').textContent = isSerie ? J.serie : J.categoria;
+  document.getElementById('numero').textContent = isSerie ? '#' + String(J.numero).padStart(2,'0') : '';
+  const t = document.getElementById('titulo'); t.textContent = J.titulo;
+  const s = document.getElementById('subtitulo'); s.textContent = J.subtitulo || '';
+  svg.setAttribute('aria-label', J.alt || '');
+  await document.fonts.ready;
+  // título: 132→84 px, no máximo 2 linhas e acima do subtítulo
+  let size = 132; t.style.fontSize = size+'px';
+  const lines = () => Math.round(t.getBoundingClientRect().height / size);
+  while ((lines() > 2 || t.getBoundingClientRect().bottom > 350) && size > 84){ size -= 2; t.style.fontSize = size+'px'; }
+  if (lines() > 2 || t.getBoundingClientRect().bottom > 350) errors.push('Título não cabe em 2 linhas');
+  if (s.getBoundingClientRect().height > 104 + 2) errors.push('Subtítulo com mais de 2 linhas');
+  if (isSerie) ring(J.numero); else el('circle', {cx:300, cy:300, r:300, fill:C.news});
+  const kind = J.ilustracao && J.ilustracao.tipo;
+  if (!L[kind]) throw new Error('Tipo de ilustração desconhecido: ' + kind);
+  L[kind](J.ilustracao);
+  // nada da ilustração pode sair do círculo interior (raio 250 no caso da série)
+  const lim = isSerie ? 252 : 300;
+  for (const e of svg.querySelectorAll('rect,text')){
+    if (e.closest('g')) continue;
+    const b = e.getBBox(), corners = [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]];
+    if (corners.some(([x,y]) => Math.hypot(x-300,y-300) > lim + 34))
+      errors.push('Elemento fora do círculo: ' + (e.textContent || e.tagName));
+  }
+} catch (e) { errors.push(String(e.message || e)); }
+document.body.dataset.errors = JSON.stringify(errors);
+document.body.dataset.ready = 'true';
+})();
+</script>
+</body>
+</html>

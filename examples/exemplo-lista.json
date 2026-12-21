@@ -1,0 +1,4 @@
+{"slug":"exemplo-lista","template":"noticia","categoria":"EHDS",
+ "titulo":"O que muda com o EHDS","subtitulo":"Três prioridades para os próximos anos.",
+ "ilustracao":{"tipo":"lista","linhas":[{"icone":"file-text","texto":"Resumo do utente"},{"icone":"pill","texto":"Receita eletrónica"},{"icone":"microscope","texto":"Resultados laboratoriais"}],"destaque":0},
+ "alt":"Exemplo: lista de três prioridades."}
